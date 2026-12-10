@@ -1,0 +1,1 @@
+{"description":"Burmese Daily — Burmese-language news page (Myanmar + global news) with live headline feeds","engines":{"node":"26.x"},"name":"burmese-daily","private":true,"scripts":{"dev":"npx serve .","start":"npx serve ."},"version":"1.0.0"}

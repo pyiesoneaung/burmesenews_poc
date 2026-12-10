@@ -1,0 +1,952 @@
+<!doctype html>
+<html lang="my">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Burmese Daily</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;700&family=Noto+Serif+Myanmar:wght@500;600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --paper: #faf8f4;
+        --ink: #1a1712;
+        --ink-soft: #4a4438;
+        --ink-faint: #7a7263;
+        --rule: #1a1712;
+        --rule-light: #d8d2c4;
+        --accent: #b3001b;
+        --accent-dark: #8c0015;
+        --panel: #f1ede2;
+        --panel-line: #ddd5c2;
+        --link: #8c1d18;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #16140f;
+          --ink: #ece7da;
+          --ink-soft: #c9c2b0;
+          --ink-faint: #9a927e;
+          --rule: #ece7da;
+          --rule-light: #3a362b;
+          --accent: #e5484d;
+          --accent-dark: #e5484d;
+          --panel: #201d16;
+          --panel-line: #3a362b;
+          --link: #f0837f;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Noto Sans Myanmar", "Myanmar Text", sans-serif;
+        line-height: 1.9;
+        -webkit-font-smoothing: antialiased;
+      }
+      .serif { font-family: "Noto Serif Myanmar", "Myanmar Text", serif; }
+      a { color: inherit; }
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- top utility line ---------- */
+      .topline {
+        border-bottom: 1px solid var(--rule-light);
+        font-size: 0.8rem;
+        color: var(--ink-faint);
+      }
+      .topline .wrap {
+        display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+        padding-top: 6px; padding-bottom: 6px;
+      }
+
+      /* ---------- masthead ---------- */
+      .masthead { text-align: center; padding: 26px 0 14px; }
+      .masthead .over {
+        font-size: 0.78rem; letter-spacing: 0.14em; color: var(--ink-faint);
+        text-transform: none; margin-bottom: 4px;
+      }
+      .masthead h1 {
+        font-family: Georgia, "Times New Roman", "Noto Serif Myanmar", serif;
+        font-weight: 900;
+        font-size: clamp(2.4rem, 7vw, 4.4rem);
+        line-height: 1.25;
+        margin: 0;
+        letter-spacing: 0.01em;
+      }
+      .masthead .tagline { color: var(--ink-soft); font-size: 0.95rem; margin-top: 2px; }
+      .dateline {
+        border-top: 3px double var(--rule);
+        border-bottom: 1px solid var(--rule);
+        margin-top: 14px;
+        padding: 7px 0;
+        display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        font-size: 0.88rem; font-weight: 500;
+      }
+
+      /* ---------- breaking strip ---------- */
+      .breaking {
+        margin-top: 14px;
+        background: var(--accent);
+        color: #fff;
+        display: flex; align-items: stretch;
+        overflow: hidden;
+      }
+      .breaking .label {
+        background: var(--accent-dark);
+        font-weight: 700;
+        padding: 10px 16px;
+        white-space: nowrap;
+        display: flex; align-items: center; gap: 8px;
+        font-size: 0.95rem;
+      }
+      .breaking .label .dot {
+        width: 9px; height: 9px; border-radius: 50%; background: #fff;
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+      .ticker { overflow: hidden; flex: 1; display: flex; align-items: center; }
+      .ticker-track {
+        display: inline-flex; gap: 0; white-space: nowrap;
+        animation: tick 60s linear infinite;
+        will-change: transform;
+      }
+      .ticker:hover .ticker-track { animation-play-state: paused; }
+      .ticker-track span { padding: 0 28px; font-size: 0.95rem; }
+      .ticker-track span::before { content: "◆"; margin-right: 14px; font-size: 0.7em; opacity: 0.8; }
+      @keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .ticker-track { animation: none; padding-left: 12px; flex-wrap: wrap; white-space: normal; }
+        .breaking .label .dot { animation: none; }
+        html { scroll-behavior: auto; }
+      }
+
+      /* ---------- section nav ---------- */
+      .secnav {
+        display: flex; gap: 8px; flex-wrap: wrap;
+        border-bottom: 2px solid var(--rule);
+        padding: 12px 0 10px;
+      }
+      .secnav a {
+        text-decoration: none; font-weight: 700; font-size: 0.95rem;
+        padding: 8px 16px; min-height: 40px; display: inline-flex; align-items: center;
+        border: 1px solid var(--rule); border-radius: 999px;
+      }
+      .secnav a:hover { background: var(--ink); color: var(--paper); }
+
+      /* ---------- two-column layout : brief 1/3 | details 2/3 ---------- */
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 2fr;
+        gap: 0;
+        margin-top: 8px;
+      }
+      .col-brief {
+        border-right: 1px solid var(--rule-light);
+        padding-right: 26px;
+      }
+      .col-detail { padding-left: 30px; }
+      @media (max-width: 860px) {
+        .layout { grid-template-columns: 1fr; }
+        .col-brief { border-right: none; padding-right: 0; border-bottom: 2px solid var(--rule); padding-bottom: 10px; }
+        .col-detail { padding-left: 0; }
+      }
+
+      .col-head {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 700; font-size: 1.05rem;
+        border-bottom: 3px solid var(--rule);
+        padding-bottom: 6px; margin: 22px 0 4px;
+        display: flex; justify-content: space-between; align-items: baseline;
+      }
+      .col-head small { font-family: "Noto Sans Myanmar", sans-serif; font-weight: 400; font-size: 0.75rem; color: var(--ink-faint); }
+
+      /* ---------- brief list ---------- */
+      .brief-item {
+        display: block; text-decoration: none;
+        padding: 14px 4px 13px;
+        border-bottom: 1px solid var(--rule-light);
+      }
+      .brief-item:hover .brief-title { color: var(--link); }
+      .brief-kicker {
+        font-size: 0.72rem; font-weight: 700; color: var(--accent);
+        letter-spacing: 0.04em; margin-bottom: 2px;
+      }
+      .brief-title {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 700; font-size: 1.02rem; line-height: 1.7; margin: 0 0 4px;
+      }
+      .brief-sum { font-size: 0.86rem; color: var(--ink-soft); line-height: 1.8; margin: 0; }
+      .brief-time { font-size: 0.75rem; color: var(--ink-faint); margin-top: 4px; display: block; }
+      .brief-ref { font-size: 0.75rem; color: var(--ink-faint); line-height: 1.7; margin-top: 2px; display: block; }
+
+      /* ---------- detail articles ---------- */
+      article.story {
+        padding: 22px 0 26px;
+        border-bottom: 1px solid var(--rule-light);
+        scroll-margin-top: 16px;
+      }
+      article.story:first-of-type { padding-top: 14px; }
+      .story-kicker {
+        display: inline-block; font-size: 0.74rem; font-weight: 700;
+        color: #fff; background: var(--accent);
+        padding: 3px 10px; border-radius: 2px; margin-bottom: 10px;
+      }
+      .story-kicker.plain { background: var(--ink); }
+      .story h2 {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 900; font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+        line-height: 1.6; margin: 0 0 8px;
+      }
+      .story h3 {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 700; font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+        line-height: 1.65; margin: 0 0 8px;
+      }
+      .byline { font-size: 0.8rem; color: var(--ink-faint); margin-bottom: 14px; }
+      .story p { font-size: 1rem; color: var(--ink); margin: 0 0 12px; }
+      .story p.lede { font-size: 1.06rem; }
+      figure { margin: 6px 0 14px; }
+      figure img { width: 100%; height: auto; display: block; }
+      figcaption { font-size: 0.78rem; color: var(--ink-faint); line-height: 1.7; padding-top: 6px; border-bottom: 1px solid var(--rule-light); padding-bottom: 8px; }
+      .pull {
+        font-family: "Noto Serif Myanmar", serif; font-weight: 700;
+        font-size: 1.15rem; line-height: 1.8;
+        border-top: 2px solid var(--rule); border-bottom: 1px solid var(--rule-light);
+        padding: 12px 2px; margin: 16px 0;
+      }
+      .factbox {
+        background: var(--panel); border: 1px solid var(--panel-line);
+        padding: 14px 18px 8px; margin: 14px 0;
+      }
+      .factbox h4 { margin: 0 0 6px; font-size: 0.9rem; font-weight: 700; }
+      .factbox ul { margin: 0 0 8px; padding-left: 20px; font-size: 0.9rem; color: var(--ink-soft); }
+      .factbox li { margin-bottom: 4px; }
+      .readmore { font-size: 0.85rem; font-weight: 700; color: var(--link); text-decoration: none; }
+      .readmore:hover { text-decoration: underline; }
+
+      /* ---------- source lines & photo credits ---------- */
+      .sourceline {
+        font-size: 0.8rem; color: var(--ink-faint); line-height: 1.8;
+        border-top: 1px solid var(--rule-light); padding-top: 10px; margin-top: 4px;
+      }
+      .sourceline a { color: var(--link); font-weight: 700; text-decoration: none; }
+      .sourceline a:hover { text-decoration: underline; }
+      figcaption .credit { display: block; margin-top: 2px; }
+      .live-status-note { font-size: 0.78rem; color: var(--ink-faint); line-height: 1.7; margin: 8px 0 2px; }
+
+      /* ---------- immigration reference section ---------- */
+      .immig { margin-top: 38px; border-top: 3px double var(--rule); padding-top: 10px; }
+      .immig-head h2 {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 900; font-size: clamp(1.45rem, 3.4vw, 2.05rem);
+        line-height: 1.6; margin: 10px 0 6px;
+      }
+      .immig-sub { color: var(--ink-soft); font-size: 0.95rem; margin: 0 0 14px; }
+      .immig-disclaimer {
+        background: var(--panel); border: 1px solid var(--panel-line);
+        padding: 14px 18px; font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 20px;
+      }
+      .immig-disclaimer strong { color: var(--ink); }
+      .immig-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      @media (max-width: 860px) { .immig-grid { grid-template-columns: 1fr; } }
+      .immig-card {
+        border: 1px solid var(--panel-line); background: var(--panel);
+        padding: 18px 20px 12px;
+      }
+      .immig-card h3 {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 700; font-size: 1.14rem; line-height: 1.65; margin: 8px 0 8px;
+      }
+      .immig-card p { font-size: 0.93rem; margin: 0 0 10px; }
+      .immig-card ul { margin: 0 0 10px; padding-left: 20px; font-size: 0.93rem; }
+      .immig-card li { margin-bottom: 5px; }
+      .src-badge {
+        display: inline-block; font-size: 0.72rem; font-weight: 700;
+        background: var(--ink); color: var(--paper);
+        padding: 3px 10px; border-radius: 2px; letter-spacing: 0.02em;
+      }
+      .status-alert {
+        border: 2px solid var(--accent);
+        padding: 10px 14px; margin: 0 0 12px;
+        font-size: 0.95rem; font-weight: 700; line-height: 1.8;
+      }
+      .immig-card .sourceline { margin-top: 10px; }
+
+      /* ---------- immigration recent-updates digest ---------- */
+      .immig-updates { border: 1px solid var(--panel-line); background: var(--panel); padding: 6px 22px; }
+      .update-item { padding: 18px 0 14px; border-bottom: 1px solid var(--panel-line); }
+      .update-item:last-child { border-bottom: none; }
+      .update-meta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .update-date { font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+      .update-item h3 {
+        font-family: "Noto Serif Myanmar", serif;
+        font-weight: 700; font-size: 1.14rem; line-height: 1.65; margin: 8px 0 8px;
+      }
+      .update-item p { font-size: 0.93rem; margin: 0 0 10px; }
+      .update-item .sourceline { margin-top: 10px; }
+
+      /* ---------- footer ---------- */
+      footer {
+        border-top: 3px double var(--rule);
+        margin-top: 34px; padding: 20px 0 40px;
+        font-size: 0.82rem; color: var(--ink-soft);
+      }
+      footer .fname {
+        font-family: Georgia, "Times New Roman", "Noto Serif Myanmar", serif; font-weight: 900;
+        font-size: 1.3rem; color: var(--ink); margin-bottom: 6px;
+      }
+      footer p { margin: 0 0 8px; }
+    </style>
+  </head>
+  <body>
+
+    <!-- top utility line -->
+    <div class="topline">
+      <div class="wrap">
+        <span>မြန်မာဘာသာ နေ့စဉ်သတင်းစာ</span>
+        <span>ညနေပိုင်း ထုတ်ဝေမှု · စာမျက်နှာ ၁ · အတွဲ ၁</span>
+      </div>
+    </div>
+
+    <!-- masthead -->
+    <header class="masthead wrap">
+      <h1>Burmese Daily</h1>
+      <div class="tagline">ပြည်တွင်း · ပြည်ပ သတင်းများကို မြန်မာဘာသာဖြင့် အချိန်နှင့်တပြေးညီ တင်ဆက်သည်</div>
+      <div class="dateline">
+        <span>ဗုဒ္ဓဟူးနေ့</span>
+        <span><strong>၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက်</strong></span>
+        <span>ရန်ကုန်မြို့</span>
+      </div>
+    </header>
+
+    <!-- breaking news strip -->
+    <div class="wrap">
+      <div class="breaking" role="marquee" aria-label="အရေးပေါ်သတင်းများ">
+        <div class="label"><span class="dot"></span>အရေးပေါ်သတင်း</div>
+        <div class="ticker">
+          <div class="ticker-track">
+            <span>Reuters — ထရမ့်၏ တောင်းဆိုမှုကို ပယ်ချကာ Fed အတိုးနှုန်း ၄.၀၀–၄.၂၅% သို့ မြှင့်တင်</span>
+            <span>Reuters — စစ်ခေါင်းဆောင် နိုင်ငံခြားတွင် ဧည့်ခံနေချိန် လေတပ်က ဆေးရုံ၊ ကျောင်းများ ဖျက်ဆီးနေ</span>
+            <span>Reuters — စစ်တပ်၏ ထိုးစစ်တွင် မင်္ဂလာဆောင်၊ ကျောင်းအပါအဝင် တိုက်ခိုက်ခံရ၍ ၈၀ နီးပါး သေဆုံး</span>
+            <span>CNN — "လူမျိုးတုံးသတ်ဖြတ်တဲ့ စစ်တပ်ကို ကြောက်တယ်၊ အခု ICE ကိုပါ ကြောက်နေရပြီ"</span>
+            <span>Reuters — Kingdom Tower တိုက်ခိုက်ခံရပြီးနောက် စစ်အရိပ်အောက်တွင် နေထိုင်နေရသော ရီယာ့ဒ်မြို့ခံများ</span>
+            <span>Reuters — FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေး မော်စကိုသို့ လျှို့ဝှက်ခရီးထွက်ခဲ့</span>
+            <span>Reuters — အမေရိကန် အိမ်ရောင်းအား ၁၆ နှစ်ခွဲအတွင်း အနိမ့်ဆုံးသို့ ကျဆင်း</span>
+            <span>CNN — ဂျာမနီတွင် ဒုတိယကမ္ဘာစစ်နောက်ပိုင်း ပထမဆုံး အစွန်းရောက် လက်ယာဝါဒီ ပြည်နယ်ဝန်ကြီးချုပ်</span>
+            <span>Fox News — ပူတင် ဇာပိုရီးဇီးယားတိုင်းလုံး သိမ်းမည်ဟု ကတိပြု — ကိယက်ဗ်က "အတုအယောင်" ဟု လှောင်ပြောင်</span>
+            <span>Fox News — နိုင်ငံသားမဟုတ်သူများ မဲပေးမှုကို တားဆီးနိုင်ခြင်း ကိစ္စ တရားရုံးချုပ် ကြားနာ</span>
+            <span aria-hidden="true">Reuters — ထရမ့်၏ တောင်းဆိုမှုကို ပယ်ချကာ Fed အတိုးနှုန်း ၄.၀၀–၄.၂၅% သို့ မြှင့်တင်</span>
+            <span aria-hidden="true">Reuters — စစ်ခေါင်းဆောင် နိုင်ငံခြားတွင် ဧည့်ခံနေချိန် လေတပ်က ဆေးရုံ၊ ကျောင်းများ ဖျက်ဆီးနေ</span>
+            <span aria-hidden="true">Reuters — စစ်တပ်၏ ထိုးစစ်တွင် မင်္ဂလာဆောင်၊ ကျောင်းအပါအဝင် တိုက်ခိုက်ခံရ၍ ၈၀ နီးပါး သေဆုံး</span>
+            <span aria-hidden="true">CNN — "လူမျိုးတုံးသတ်ဖြတ်တဲ့ စစ်တပ်ကို ကြောက်တယ်၊ အခု ICE ကိုပါ ကြောက်နေရပြီ"</span>
+            <span aria-hidden="true">Reuters — Kingdom Tower တိုက်ခိုက်ခံရပြီးနောက် စစ်အရိပ်အောက်တွင် နေထိုင်နေရသော ရီယာ့ဒ်မြို့ခံများ</span>
+            <span aria-hidden="true">Reuters — FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေး မော်စကိုသို့ လျှို့ဝှက်ခရီးထွက်ခဲ့</span>
+            <span aria-hidden="true">Reuters — အမေရိကန် အိမ်ရောင်းအား ၁၆ နှစ်ခွဲအတွင်း အနိမ့်ဆုံးသို့ ကျဆင်း</span>
+            <span aria-hidden="true">CNN — ဂျာမနီတွင် ဒုတိယကမ္ဘာစစ်နောက်ပိုင်း ပထမဆုံး အစွန်းရောက် လက်ယာဝါဒီ ပြည်နယ်ဝန်ကြီးချုပ်</span>
+            <span aria-hidden="true">Fox News — ပူတင် ဇာပိုရီးဇီးယားတိုင်းလုံး သိမ်းမည်ဟု ကတိပြု — ကိယက်ဗ်က "အတုအယောင်" ဟု လှောင်ပြောင်</span>
+            <span aria-hidden="true">Fox News — နိုင်ငံသားမဟုတ်သူများ မဲပေးမှုကို တားဆီးနိုင်ခြင်း ကိစ္စ တရားရုံးချုပ် ကြားနာ</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- section nav -->
+      <nav class="secnav" aria-label="သတင်းကဏ္ဍများ">
+        <a href="#myanmar">ပြည်တွင်းသတင်း</a>
+        <a href="#global">ကမ္ဘာ့သတင်း</a>
+        <a href="#brief">သတင်းအကျဉ်းချုပ်</a>
+        <a href="#immigration">လူဝင်မှုကြီးကြပ်ရေး</a>
+      </nav>
+    </div>
+
+    <!-- ================= main layout ================= -->
+    <main class="wrap">
+      <div class="layout">
+
+        <!-- ===== LEFT 1/3 : BRIEF ===== -->
+        <aside class="col-brief" id="brief" aria-label="သတင်းအကျဉ်းချုပ်">
+          <div id="live-box" hidden>
+            <div class="col-head">နောက်ဆုံးရသတင်း <small>တိုက်ရိုက်</small></div>
+            <p class="live-status-note" id="live-status"></p>
+            <div id="live-list"></div>
+          </div>
+
+<div class="col-head">သတင်းအကျဉ်းချုပ် <small>ခေါင်းစဉ်ကို နှိပ်၍ အပြည့်အစုံ ဖတ်နိုင်သည်</small></div>
+
+          <a class="brief-item" href="#s1">
+            <div class="brief-kicker">ထိပ်တန်းသတင်း · Reuters</div>
+            <p class="brief-title">ထရမ့်၏ တောင်းဆိုမှုကို ပယ်ချကာ Fed အတိုးနှုန်း ၄.၀၀–၄.၂၅% သို့ မြှင့်တင်</p>
+            <p class="brief-sum">အမေရိကန်ဗဟိုဘဏ်သည် အတိုးနှုန်းကို ၀.၂၅ ရာခိုင်နှုန်း မြှင့်တင်ခဲ့ပြီး ၂၀၂၆ ခုနှစ်အတွင်း ဒုတိယအကြိမ် အတိုးတက်ခြင်းဖြစ်ကြောင်း Reuters ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၉ · Reuters</span>
+          </a>
+
+          <div class="col-head">ပြည်တွင်းသတင်း အကျဉ်း</div>
+
+          <a class="brief-item" href="#s2">
+            <div class="brief-kicker">ပြည်တွင်း · Reuters</div>
+            <p class="brief-title">စစ်ခေါင်းဆောင် နိုင်ငံခြားတွင် ဧည့်ခံနေချိန် လေတပ်က ဆေးရုံ၊ ကျောင်းများ ဖျက်ဆီးနေ</p>
+            <p class="brief-sum">၂၀၂၆ ခုနှစ် ဇန်နဝါရီလမှ နိုဝင်ဘာလ ၂၀ ရက်အထိ ကျောင်းများနှင့် ဆေးရုံများအပေါ် တိုက်ခိုက်မှု အနည်းဆုံး ၁၄၄ ကြိမ် ရှိခဲ့ပြီး လူ အနည်းဆုံး ၁၄၃ ဦး သေဆုံးခဲ့ကြောင်း Reuters ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၃ · Reuters</span>
+          </a>
+
+          <a class="brief-item" href="#s3">
+            <div class="brief-kicker">ပြည်တွင်း · Reuters</div>
+            <p class="brief-title">စစ်တပ်၏ ထိုးစစ်တွင် မင်္ဂလာဆောင်၊ ကျောင်းအပါအဝင် တိုက်ခိုက်ခံရ၍ ၈၀ နီးပါး သေဆုံး</p>
+            <p class="brief-sum">ကြာသပတေးနေ့ကတည်းက တိုက်ခိုက်မှုများတွင် ကလေးများအပါအဝင် လူ ၈၀ နီးပါး သေဆုံးခဲ့ကြောင်း ကုလသမဂ္ဂ လူ့အခွင့်အရေးဆိုင်ရာ အကြီးအကဲက ပြောကြားသည်ဟု Reuters ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၁ · Reuters</span>
+          </a>
+
+          <a class="brief-item" href="#s4">
+            <div class="brief-kicker">ပြည်တွင်း · အမေရိကန် · CNN</div>
+            <p class="brief-title">"လူမျိုးတုံးသတ်ဖြတ်တဲ့ စစ်တပ်ကို ကြောက်တယ်၊ အခု ICE ကိုပါ ကြောက်နေရပြီ"</p>
+            <p class="brief-sum">TPS ရပ်ဆိုင်းခံရပြီးနောက် အမေရိကန်မှ ပြန်ပို့ခံရမည့် မြန်မာနိုင်ငံသား ၄,၀၀၀ ခန့်အနက် တစ်ဦးဖြစ်သော "နီနာ" အကြောင်း CNN ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၅ · CNN</span>
+          </a>
+
+          <div class="col-head">ကမ္ဘာ့သတင်း အကျဉ်း</div>
+
+          <a class="brief-item" href="#s5">
+            <div class="brief-kicker">ကမ္ဘာ · ဆော်ဒီအာရေဗျ · Reuters</div>
+            <p class="brief-title">Kingdom Tower တိုက်ခိုက်ခံရပြီးနောက် စစ်အရိပ်အောက်တွင် နေထိုင်နေရသော ရီယာ့ဒ်မြို့ခံများ</p>
+            <p class="brief-sum">ဟူသီတို့၏ တိုက်ခိုက်မှုကြောင့် Kingdom Tower ထိခိုက်ခဲ့ပြီး လူ ၁၃ ဦး ဒဏ်ရာရရှိကြောင်း Reuters ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၉ · Reuters</span>
+          </a>
+
+          <a class="brief-item" href="#s6">
+            <div class="brief-kicker">ကမ္ဘာ · အမေရိကန် · Reuters</div>
+            <p class="brief-title">FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေး မော်စကိုသို့ လျှို့ဝှက်ခရီးထွက်ခဲ့</p>
+            <p class="brief-sum">၂၀၁၃ ခုနှစ်က ရောဘတ် မူလာနောက်ပိုင်း FBI ညွှန်ကြားရေးမှူးတစ်ဦး ရုရှားသို့ သွားရောက်ခြင်း ပထမဆုံးအကြိမ်ဖြစ်ကြောင်း Reuters ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၉ · Reuters</span>
+          </a>
+
+          <a class="brief-item" href="#s7">
+            <div class="brief-kicker">ကမ္ဘာ · စီးပွားရေး · Reuters</div>
+            <p class="brief-title">အမေရိကန် အိမ်ရောင်းအား ၁၆ နှစ်ခွဲအတွင်း အနိမ့်ဆုံးသို့ ကျဆင်း</p>
+            <p class="brief-sum">နိုဝင်ဘာလတွင် လက်ရှိအိမ်ရောင်းအား ၆.၂ ရာခိုင်နှုန်း ကျဆင်းပြီး ၂၀၁၀ ခုနှစ် ဇူလိုင်လနောက်ပိုင်း အနိမ့်ဆုံးဖြစ်ကြောင်း Reuters ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၉ · Reuters</span>
+          </a>
+
+          <a class="brief-item" href="#s8">
+            <div class="brief-kicker">ကမ္ဘာ · ဂျာမနီ · CNN</div>
+            <p class="brief-title">ဂျာမနီတွင် ဒုတိယကမ္ဘာစစ်နောက်ပိုင်း ပထမဆုံး အစွန်းရောက် လက်ယာဝါဒီ ပြည်နယ်ဝန်ကြီးချုပ်</p>
+            <p class="brief-sum">AfD ပါတီမှ အူးလ်ရစ် ဇီးဂ်မွန့်သည် ဆတ်ဆနီ-အန်ဟော့လ် ပြည်နယ်၏ ဝန်ကြီးချုပ်အဖြစ် ရွေးကောက်ခံရကြောင်း CNN ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၈ · CNN</span>
+          </a>
+
+          <a class="brief-item" href="#s9">
+            <div class="brief-kicker">ကမ္ဘာ · ယူကရိန်း · Fox News</div>
+            <p class="brief-title">ပူတင် ဇာပိုရီးဇီးယားတိုင်းလုံး သိမ်းမည်ဟု ကတိပြု — ကိယက်ဗ်က "အတုအယောင်" ဟု လှောင်ပြောင်</p>
+            <p class="brief-sum">ရုရှားတပ်များသည် ဇာပိုရီးဇီးယားမြို့တော်ကို ဝင်ရောက်တိုက်ခိုက်ရန် အသင့်ဖြစ်နေပြီဟု ဂဲရာဆီမော့ဗ်က ဆိုကြောင်း Fox News ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၉ · Fox News</span>
+          </a>
+
+          <a class="brief-item" href="#s10">
+            <div class="brief-kicker">ကမ္ဘာ · အမေရိကန် · Fox News</div>
+            <p class="brief-title">နိုင်ငံသားမဟုတ်သူများ မဲပေးမှုကို တားဆီးနိုင်ခြင်း ကိစ္စ တရားရုံးချုပ် ကြားနာ</p>
+            <p class="brief-sum">Republican National Committee နှင့် Mi Familia Vota အမှုကို တရားရုံးချုပ်က ကြားနာခဲ့ကြောင်း Fox News ဖော်ပြ။</p>
+            <span class="brief-time">ဒီဇင်ဘာ ၈ · Fox News</span>
+          </a>
+        </aside>
+
+        <!-- ===== RIGHT 2/3 : DETAILS ===== -->
+        <section class="col-detail" aria-label="သတင်းအပြည့်အစုံ">
+
+          <div class="col-head" id="global">ကမ္ဘာ့သတင်း <small>အပြည့်အစုံ</small></div>
+
+          <article class="story" id="s1">
+            <span class="story-kicker">ထိပ်တန်းသတင်း · Reuters</span>
+            <h2>ထရမ့်၏ တောင်းဆိုမှုကို ပယ်ချကာ Fed အတိုးနှုန်း ၄.၀၀–၄.၂၅% သို့ မြှင့်တင်</h2>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက် · Reuters</div>
+            <figure>
+              <img src="assets/fed-reuters.jpg" alt="ဝါရှင်တန်ဒီစီရှိ Federal Reserve အဆောက်အအုံ" />
+              <figcaption>ဓာတ်ပုံ — Federal Reserve အဆောက်အအုံ (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Reuters</span></figcaption>
+            </figure>
+            <p class="lede">အမေရိကန်ဗဟိုဘဏ် (Federal Reserve) သည် ဗုဒ္ဓဟူးနေ့တွင် အတိုးနှုန်းကို ၀.၂၅ ရာခိုင်နှုန်း မြှင့်တင်ခဲ့ပြီး တစ်ညလျှင်အတိုးနှုန်း ၄.၀၀ ရာခိုင်နှုန်းမှ ၄.၂၅ ရာခိုင်နှုန်းအတွင်းသို့ ရောက်ရှိသွားကြောင်း Reuters က ဖော်ပြသည်။ မဲအရေအတွက်အားလုံး တညီတညွတ်တည်း ထောက်ခံခဲ့ခြင်းဖြစ်ပြီး ၂၀၂၆ ခုနှစ်အတွင်း ဒုတိယအကြိမ် အတိုးတက်ခြင်းဖြစ်သည်။ သမ္မတ ဒေါ်နယ်ထရမ့်၏ အတိုးလျှော့ချရန် တောင်းဆိုမှုကို ပယ်ချကာ ငွေကြေးဖောင်းပွမှုကို ထိန်းချုပ်ရန် ဗဟိုဘဏ်က ဆက်လက်ဆောင်ရွက်သွားမည်ဖြစ်ကြောင်း တာဝန်ရှိသူများက ဆိုသည်။</p>
+            <p>၂၀၂၇ ခုနှစ်တွင် အတိုးနှုန်း အနည်းဆုံး နောက်ထပ် ၀.၅ ရာခိုင်နှုန်း တက်နိုင်ပြီး တာဝန်ရှိသူ ၁၈ ဦးအနက် ၈ ဦးက သုံးကြိမ်မြောက် တက်နိုင်သည်ဟု ခန့်မှန်းထားကြောင်း ခန့်မှန်းချက်သစ်များက ဖော်ပြသည်။ ဆုံးဖြတ်ချက်အပြီးတွင် အမေရိကန်စတော့ဈေးများ ၁ ရာခိုင်နှုန်းခန့် ကျဆင်းခဲ့ပြီး ဒေါ်လာတန်ဖိုး မြင့်တက်ခဲ့ကြောင်း Reuters က ဖော်ပြသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.reuters.com/business/view-fed-unanimously-raises-rates-by-quarter-point-2026-12-09/" target="_blank" rel="noopener">Reuters</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက်</div>
+          </article>
+
+          <div class="col-head" id="myanmar">ပြည်တွင်းသတင်း <small>အပြည့်အစုံ</small></div>
+
+          <article class="story" id="s2">
+            <span class="story-kicker plain">ပြည်တွင်း · Reuters</span>
+            <h3>စစ်ခေါင်းဆောင် နိုင်ငံခြားတွင် ဧည့်ခံနေချိန် လေတပ်က ဆေးရုံ၊ ကျောင်းများ ဖျက်ဆီးနေ</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၃ ရက် · Reuters</div>
+            <figure>
+              <img src="assets/myanmar-hospital.jpg" alt="လေကြောင်းတိုက်ခိုက်မှုကြောင့် ပျက်စီးနေသော မြန်မာနိုင်ငံရှိ ဆေးရုံတစ်ရုံ၏ အတွင်းပိုင်း" />
+              <figcaption>ဓာတ်ပုံ — ပျက်စီးနေသော မြန်မာနိုင်ငံရှိ ဆေးရုံတစ်ရုံ (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Reuters</span></figcaption>
+            </figure>
+            <p>မြန်မာစစ်ခေါင်းဆောင် ဗိုလ်ချုပ်မှူးကြီး မင်းအောင်လှိုင်သည် နိုင်ငံတကာတွင် ဧည့်ခံပွဲများ တက်ရောက်နေချိန်တွင် မြန်မာလေတပ်က သူပုန်ထိန်းချုပ်နယ်မြေများရှိ ဆေးရုံများနှင့် ကျောင်းများကို လေကြောင်းတိုက်ခိုက်မှုများ ပြင်းထန်စွာ ပြုလုပ်နေကြောင်း Reuters ၏ စုံစမ်းဖော်ထုတ်မှုတွင် တွေ့ရှိရသည်။ Reuters က Armed Conflict Location and Event Data Project ၏ အချက်အလက်များကို ပြန်လည်သုံးသပ်ရာ ၂၀၂၆ ခုနှစ် ဇန်နဝါရီလမှ နိုဝင်ဘာလ ၂၀ ရက်အထိ ကျောင်းများနှင့် ဆေးရုံများအပေါ် လေကြောင်းနှင့် ဒရုန်းတိုက်ခိုက်မှု အနည်းဆုံး ၁၄၄ ကြိမ် ရှိခဲ့ပြီး လူ အနည်းဆုံး ၁၄၃ ဦး သေဆုံးခဲ့ကြောင်း ဖော်ပြသည်။</p>
+            <p>ထရမ့်အစိုးရသည် အာဏာသိမ်းပြီးနောက် ပထမဆုံးအကြိမ်အဖြစ် မြန်မာစစ်အစိုးရနှင့် ဆွေးနွေးမှုများ ပြုလုပ်နေပြီး နိုင်ငံဖြတ်ကျော် ရာဇဝတ်မှုကွန်ရက်များနှင့် ရှားပါးမြေထွက်ပစ္စည်းများ ရရှိရေးအတွက် ပူးပေါင်းဆောင်ရွက်မှုကို ရှာဖွေနေကြောင်း Reuters က ဖော်ပြသည်။ လူ့အခွင့်အရေးအဖွဲ့များနှင့် အမေရိကန် လွှတ်တော်အမတ်အချို့က ယင်းပြောင်းလဲမှုကို ဝေဖန်ခဲ့ကြသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.reuters.com/world/china/myanmars-ruler-is-courted-abroad-his-air-force-is-leveling-hospitals-home-2026-12-03/" target="_blank" rel="noopener">Reuters</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၃ ရက်</div>
+          </article>
+
+          <article class="story" id="s3">
+            <span class="story-kicker plain">ပြည်တွင်း · Reuters</span>
+            <h3>စစ်တပ်၏ ထိုးစစ်တွင် မင်္ဂလာဆောင်၊ ကျောင်းအပါအဝင် တိုက်ခိုက်ခံရ၍ ၈၀ နီးပါး သေဆုံး</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၁ ရက် · Reuters</div>
+            <figure>
+              <img src="assets/magway-airstrike.jpg" alt="မကွေးတိုင်းတွင် လေကြောင်းတိုက်ခိုက်မှုကြောင့် ပျက်စီးနေသော အဆောက်အအုံအပျက်အစီးများ" />
+              <figcaption>ဓာတ်ပုံ — အလယ်ပိုင်း မြန်မာနိုင်ငံ မကွေးတိုင်းရှိ ပျက်စီးမှုများ (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Reuters</span></figcaption>
+            </figure>
+            <p>မြန်မာစစ်တပ်သည် ခုခံမှုကို ချေမှုန်းရန် ရှေ့တန်းပေါင်းစုံမှ ထိုးစစ်ဆင်နေပြီး ကြာသပတေးနေ့ကတည်းက တိုက်ခိုက်မှုများတွင် ကလေးများအပါအဝင် လူ ၈၀ နီးပါး သေဆုံးခဲ့ကြောင်း ကုလသမဂ္ဂ လူ့အခွင့်အရေးဆိုင်ရာ အကြီးအကဲက ပြောကြားသည်။ တိုက်ခိုက်မှုများတွင် မင်္ဂလာဆောင်ကျင်းပရာ နေရာ၊ လူနေရပ်ကွက်နှင့် ကျောင်းတစ်ကျောင်း ပါဝင်ခဲ့ပြီး ရခိုင်ပြည်နယ်မှ ကယားပြည်နယ်နှင့် အလယ်ပိုင်း မကွေးတိုင်းအထိ ပျံ့နှံ့ခဲ့ကြောင်း Reuters က ဖော်ပြသည်။</p>
+            <p>မကွေးတိုင်းရှိ ကျောင်းတိုက်ခိုက်မှုတွင် အရပ်သား အနည်းဆုံး ၂၀ သေဆုံးသည်ဟု အတိုက်အခံအဖွဲ့များက ဆိုသော်လည်း စစ်တပ်ကမူ ပြည်သူ့ကာကွယ်ရေးတပ်ဖွဲ့ဝင်များ စုဝေးနေသည်ကို ပစ်မှတ်ထားခဲ့သည်ဟု ဆိုသည်။ ၂၀၂၁ ခုနှစ် အာဏာသိမ်းပြီးနောက်ပိုင်း လူ အနည်းဆုံး ၁၀၀,၀၀၀ သေဆုံးပြီး သန်းပေါင်းများစွာ နေရပ်စွန့်ခွာနေရကြောင်း ကုလသမဂ္ဂက ခန့်မှန်းထားသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.reuters.com/world/asia-pacific/myanmar-military-strikes-central-heartland-crush-resistance-2026-12-01/" target="_blank" rel="noopener">Reuters</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၁ ရက်</div>
+          </article>
+
+          <article class="story" id="s4">
+            <span class="story-kicker plain">ပြည်တွင်း · အမေရိကန် · CNN</span>
+            <h3>"လူမျိုးတုံးသတ်ဖြတ်တဲ့ စစ်တပ်ကို ကြောက်တယ်၊ အခု ICE ကိုပါ ကြောက်နေရပြီ"</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၅ ရက် · CNN</div>
+            <figure>
+              <img src="assets/myanmar-us-protest.jpg" alt="အမေရိကန်နိုင်ငံတွင် မြန်မာအသိုင်းအဝိုင်း ဆန္ဒပြနေကြစဉ်" />
+              <figcaption>ဓာတ်ပုံ — အမေရိကန်နိုင်ငံရှိ မြန်မာအသိုင်းအဝိုင်း (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — CNN</span></figcaption>
+            </figure>
+            <p>အမေရိကန်တွင် နေထိုင်နေသော မြန်မာအမျိုးသမီး "နီနာ" သည် Temporary Protected Status (TPS) ရပ်ဆိုင်းခံရပြီးနောက် အမေရိကန်မှ ပြန်ပို့ခံရမည့် လူ ၄,၀၀၀ ခန့်အနက် တစ်ဦးဖြစ်ကြောင်း CNN က ဖော်ပြသည်။ သူမသည် ၂ နှစ်အရွယ် အမေရိကန်နိုင်ငံသား သမီးငယ်နှင့်အတူ နေထိုင်နေသည်။ ရိုဟင်ဂျာများအပေါ် လူမျိုးတုံးသတ်ဖြတ်မှု ကျူးလွန်ခဲ့သည်ဟု နိုင်ငံတကာ တရားရုံး (ICJ) က မကြာသေးမီက ဆုံးဖြတ်ခဲ့သော စစ်တပ်ကိုလည်း ကြောက်ရသလို၊ အမေရိကန် လူဝင်မှုကြီးကြပ်ရေးအာဏာပိုင်များ (ICE) ကိုပါ ကြောက်နေရသည်ဟု သူမက ဆိုသည်။</p>
+            <p>အမေရိကန် နိုင်ငံခြားရေးဝန်ကြီးဌာနသည် စစ်အစိုးရနှင့် ထိတွေ့ဆက်ဆံမှုကို တိုးမြှင့်နေပြီး ရှားပါးမြေထွက်ပစ္စည်းများ ရရှိရေးနှင့် ဒေသတွင်း သြဇာလွှမ်းမိုးမှုကို ရည်ရွယ်နေကြောင်း CNN က ဖော်ပြသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.cnn.com/2026/12/05/world/myanmar-tps-holder-ice-fears-latam-intl" target="_blank" rel="noopener">CNN</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၅ ရက်</div>
+          </article>
+
+          <div class="col-head">ကမ္ဘာ့သတင်း <small>ဆက်လက်</small></div>
+
+          <article class="story" id="s5">
+            <span class="story-kicker plain">ကမ္ဘာ · ဆော်ဒီအာရေဗျ · Reuters</span>
+            <h3>Kingdom Tower တိုက်ခိုက်ခံရပြီးနောက် စစ်အရိပ်အောက်တွင် နေထိုင်နေရသော ရီယာ့ဒ်မြို့ခံများ</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက် · Reuters</div>
+            <figure>
+              <img src="assets/riyadh-kingdom-tower.jpg" alt="ရီယာ့ဒ်မြို့ရှိ Kingdom Tower နှင့် မြို့မြင်ကွင်း" />
+              <figcaption>ဓာတ်ပုံ — ရီယာ့ဒ်မြို့ရှိ Kingdom Tower (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Reuters</span></figcaption>
+            </figure>
+            <p>ဗုဒ္ဓဟူးနေ့ အစောပိုင်းတွင် ဟူသီတို့၏ တိုက်ခိုက်မှုကြောင့် ရီယာ့ဒ်မြို့ရှိ ၃၀၀ မီတာမြင့် Kingdom Tower ထိခိုက်ခဲ့ပြီး လူ ၁၃ ဦး ဒဏ်ရာရရှိကြောင်း Reuters က ဖော်ပြသည်။ ယင်းမှာ တစ်ပတ်မပြည့်မီအတွင်း မြို့လယ်ရှိ အိုလာယာ ခရိုင်တွင် အဆောက်အအုံတစ်ခု တိုက်ခိုက်ခံရခြင်း သုံးကြိမ်မြောက်ဖြစ်သည်ဟု ဆိုသည်။</p>
+            <p>ဖျော်ဖြေပွဲများ လေကြောင်းသတိပေးသံများကြောင့် ရပ်ဆိုင်းရခြင်း၊ အခမ်းအနားများ ဖျက်သိမ်းရခြင်းတို့နှင့်အတူ မြို့ခံများသည် စစ်ပွဲ၏ အရိပ်အောက်တွင် နေထိုင်မှုနှင့် လိုက်လျောညီထွေ ဖြစ်အောင် ကြိုးစားနေကြသော်လည်း နေ့စဉ်ဘဝမှာ အများအားဖြင့် ဆက်လက်လည်ပတ်နေဆဲဖြစ်ကြောင်း Reuters က ဖော်ပြသည်။ အောက်တိုဘာလက ရီယာ့ဒ် လေဆိပ်ကို တိုက်ခိုက်မှုတွင် လူ အနည်းဆုံး ၁၂ ဦး သေဆုံးပြီး ၃၀၀ ကျော် ဒဏ်ရာရရှိခဲ့သည်ဟု သတင်းများက ဆိုသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.reuters.com/world/middle-east/loss-innocence-saudis-adjust-life-shadow-war-2026-12-09/" target="_blank" rel="noopener">Reuters</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက်</div>
+          </article>
+
+          <article class="story" id="s6">
+            <span class="story-kicker plain">ကမ္ဘာ · အမေရိကန် · Reuters</span>
+            <h3>FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေး မော်စကိုသို့ လျှို့ဝှက်ခရီးထွက်ခဲ့</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက် · Reuters</div>
+            <figure>
+              <img src="assets/kash-patel.jpg" alt="FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေး သတင်းစာရှင်းလင်းပွဲတွင် စကားပြောနေစဉ်" />
+              <figcaption>ဓာတ်ပုံ — FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေး (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Reuters</span></figcaption>
+            </figure>
+            <p>အမေရိကန် FBI ညွှန်ကြားရေးမှူး ကက်ရှ် ပတေးသည် တနင်္ဂနွေနေ့က မော်စကိုသို့ သွားရောက်ပြီး ရုရှားတာဝန်ရှိသူများနှင့် တွေ့ဆုံခဲ့ကြောင်း Axios က ဖော်ပြသည်ဟု Reuters က ဆိုသည်။ ၂၀၁၃ ခုနှစ်က ရောဘတ် မူလာနောက်ပိုင်း FBI ညွှန်ကြားရေးမှူးတစ်ဦး ရုရှားသို့ သွားရောက်ခြင်း ပထမဆုံးအကြိမ် ဖြစ်သည်။ ရှေ့နေချုပ် တော့ဒ် ဘလန့်ရှ်က ဗုဒ္ဓဟူးနေ့တွင် ခရီးစဉ်ကို အတည်ပြုခဲ့ပြီး ဆိုက်ဘာလုံခြုံရေးနှင့် အကြမ်းဖက်မှု တိုက်ဖျက်ရေးတို့တွင် ရုရှားဘက်မှ တာဝန်ရှိသူများနှင့် ညှိနှိုင်းရန် သွားရောက်ခဲ့သည်ဟု ဆိုသည်။</p>
+            <p>မည်သူနှင့် တွေ့ဆုံခဲ့သည်ကိုမူ ချက်ချင်း မသိရသေးပေ။ သတင်းရင်းမြစ် နှစ်ခုက ပတေးသည် ရုရှား FSB လုံခြုံရေးအဖွဲ့၏ အကြီးအကဲ အလက်ဇန္ဒား ဘော့တ်နီကော့ဗ်နှင့် တွေ့ဆုံခဲ့သည်ဟု ဆိုသည်။ အမေရိကန် အစိုးရလေယာဉ်တစ်စင်းသည် မော်စကို၊ စိန့်ပီတာစဘတ်၊ ရီဂါနှင့် လန်ဒန်တို့တွင် ရပ်နားခဲ့သည်ကို ခြေရာခံတွေ့ရှိခဲ့ကြောင်း Reuters က ဖော်ပြသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.reuters.com/world/us-fbi-director-patel-traveled-moscow-met-russian-officials-axios-reports-2026-12-09/" target="_blank" rel="noopener">Reuters</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက်</div>
+          </article>
+
+          <article class="story" id="s7">
+            <span class="story-kicker plain">ကမ္ဘာ · စီးပွားရေး · Reuters</span>
+            <h3>အမေရိကန် အိမ်ရောင်းအား ၁၆ နှစ်ခွဲအတွင်း အနိမ့်ဆုံးသို့ ကျဆင်း</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက် · Reuters</div>
+            <figure>
+              <img src="assets/home-for-sale.jpg" alt="အမေရိကန်နိုင်ငံရှိ နေအိမ်တစ်လုံးရှေ့တွင် ထောင်ထားသော ရောင်းရန်ဆိုင်းဘုတ်" />
+              <figcaption>ဓာတ်ပုံ — အမေရိကန်နေအိမ်ရှေ့ရှိ "ရောင်းရန်" ဆိုင်းဘုတ် (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Reuters / Mike Blake</span></figcaption>
+            </figure>
+            <p>အမေရိကန်တွင် နိုဝင်ဘာလ၌ လက်ရှိအိမ်ရောင်းအားသည် ၆.၂ ရာခိုင်နှုန်း ကျဆင်းပြီး တစ်နှစ်လျှင် ၃.၄၉ သန်း နှုန်းသို့ ရောက်ရှိခဲ့ကြောင်း National Association of Realtors က ထုတ်ပြန်သည်။ ယင်းမှာ ၂၀၁၀ ခုနှစ် ဇူလိုင်လနောက်ပိုင်း အနိမ့်ဆုံးဖြစ်ပြီး တစ်နှစ်ထက် ၁၄.၇ ရာခိုင်နှုန်း လျော့နည်းသည်။ အိမ်ချေးငွေ အတိုးနှုန်းများ မြင့်မားနေခြင်းကြောင့် ဝယ်လိုအား ကျဆင်းခဲ့ခြင်းဖြစ်ကြောင်း Reuters က ဖော်ပြသည်။</p>
+            <p>လက်ရှိအိမ်တစ်လုံး၏ ပျမ်းမျှဈေးနှုန်းမှာ ဒေါ်လာ ၄၀၉,၄၀၀ ဖြစ်ပြီး တစ်နှစ်ထက် ၀.၁ ရာခိုင်နှုန်း ကျဆင်းခဲ့သည်။ ရောင်းရန်အိမ်စာရင်းမှာ ၃.၂ ရာခိုင်နှုန်း လျော့နည်းပြီး ၁.၅ သန်းသို့ ရောက်ရှိခဲ့ကာ ၅.၂ လစာ ရောင်းလိုအားသာ ကျန်ရှိတော့သည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.reuters.com/business/us-existing-home-sales-drop-nearly-16-12-year-low-november-2026-12-09/" target="_blank" rel="noopener">Reuters</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက်</div>
+          </article>
+
+          <article class="story" id="s8">
+            <span class="story-kicker plain">ကမ္ဘာ · ဂျာမနီ · CNN</span>
+            <h3>ဂျာမနီတွင် ဒုတိယကမ္ဘာစစ်နောက်ပိုင်း ပထမဆုံး အစွန်းရောက် လက်ယာဝါဒီ ပြည်နယ်ဝန်ကြီးချုပ်</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၈ ရက် · CNN</div>
+            <figure>
+              <img src="assets/ulrich-siegmund.jpg" alt="AfD ပါတီမှ အူးလ်ရစ် ဇီးဂ်မွန့် စကားပြောနေစဉ်" />
+              <figcaption>ဓာတ်ပုံ — အူးလ်ရစ် ဇီးဂ်မွန့် (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — CNN</span></figcaption>
+            </figure>
+            <p>Alternative for Germany (AfD) ပါတီမှ အူးလ်ရစ် ဇီးဂ်မွန့် (၃၆ နှစ်) သည် အင်္ဂါနေ့က ဆတ်ဆနီ-အန်ဟော့လ် ပြည်နယ်၏ ဝန်ကြီးချုပ်အဖြစ် ရွေးကောက်ခံရပြီး ဒုတိယကမ္ဘာစစ်နောက်ပိုင်း ဂျာမနီ ပြည်နယ်အစိုးရကို ဦးဆောင်သည့် ပထမဆုံး အစွန်းရောက် လက်ယာဝါဒီ နိုင်ငံရေးသမား ဖြစ်လာကြောင်း CNN က ဖော်ပြသည်။ ၈၃ နေရာပါ ပြည်နယ်လွှတ်တော်တွင် မဲ ၄၄ မဲ ရရှိခဲ့ပြီး လိုအပ်သည်ထက် ၂ မဲ ပိုရကာ ပါတီပြင်ပမှ လွှတ်တော်အမတ် အနည်းဆုံး ၅ ဦး၏ ထောက်ခံမှုဖြင့် လျှို့ဝှက်မဲပေးမှုတွင် အနိုင်ရရှိခဲ့သည်။</p>
+            <p>စက်တင်ဘာလ ရွေးကောက်ပွဲတွင် AfD က မဲ ၄၄ ရာခိုင်နှုန်းနီးပါး ရရှိခဲ့သော်လည်း အများစုမရခဲ့ပေ။ ဇီးဂ်မွန့်သည် လူနည်းစု အစိုးရကို ဦးဆောင်မည်ဖြစ်ပြီး AfD ၏ ဆတ်ဆနီ-အန်ဟော့လ် ဌာနခွဲကို ဂျာမနီ ပြည်တွင်းထောက်လှမ်းရေးအဖွဲ့က အတည်ပြုထားသော အစွန်းရောက် လက်ယာဝါဒီ အဖွဲ့အစည်းအဖြစ် သတ်မှတ်ထားကြောင်း CNN က ဖော်ပြသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.cnn.com/2026/12/08/europe/afd-leader-wins-germany-ulrich-siegmund-intl" target="_blank" rel="noopener">CNN</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၈ ရက်</div>
+          </article>
+
+          <article class="story" id="s9">
+            <span class="story-kicker plain">ကမ္ဘာ · ယူကရိန်း · Fox News</span>
+            <h3>ပူတင် ဇာပိုရီးဇီးယားတိုင်းလုံး သိမ်းမည်ဟု ကတိပြု — ကိယက်ဗ်က "အတုအယောင်" ဟု လှောင်ပြောင်</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက် · Fox News</div>
+            <figure>
+              <img src="assets/putin-gerasimov.jpg" alt="ရုရှားသမ္မတ ပူတင်နှင့် စစ်ဦးစီးချုပ် ဂဲရာဆီမော့ဗ် တွေ့ဆုံနေစဉ်" />
+              <figcaption>ဓာတ်ပုံ — ပူတင်နှင့် ဂဲရာဆီမော့ဗ် တွေ့ဆုံမှု (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Fox News</span></figcaption>
+            </figure>
+            <p>ရုရှားသမ္မတ ဗလာဒီမာ ပူတင်သည် ဗုဒ္ဓဟူးနေ့တွင် ယူကရိန်း အရှေ့တောင်ပိုင်း ဇာပိုရီးဇီးယားတိုင်းတစ်ခုလုံးကို သိမ်းယူမည်ဟု ကတိပြုခဲ့ကြောင်း Fox News က ဖော်ပြသည်။ ရုရှား စစ်ဦးစီးချုပ် ဗလာရီ ဂဲရာဆီမော့ဗ်က ရုရှားတပ်များသည် စစ်မတိုင်မီ လူဦးရေ ၇၀၀,၀၀၀ ခန့်ရှိသော ဇာပိုရီးဇီးယားမြို့တော်ကို ဝင်ရောက်တိုက်ခိုက်ရန် အသင့်ဖြစ်နေပြီဟု ဆိုသည်။ ယူကရိန်းစစ်တပ်ကမူ ရုရှား၏ ပြောဆိုချက်များကို အတုအယောင်ဟု ပယ်ချခဲ့ပြီး ဂဲရာဆီမော့ဗ်သည် ပူတင်ကို လှည့်ဖြားကာ စစ်မြေပြင်အောင်ပွဲများကို အတုအယောင် ဖန်တီးနေသည်ဟု လှောင်ပြောင်ခဲ့သည်။</p>
+            <p>ဂဲရာဆီမော့ဗ်က စက်တင်ဘာလ ၁ ရက်နောက်ပိုင်း အခြေချနေထိုင်ရာ ၁၆၁ ခုနှင့် နယ်မြေ စတုရန်းကီလိုမီတာ ၃,၅၀၀ ခန့်ကို သိမ်းပိုက်ခဲ့သည်ဟု ဆိုသော်လည်း ယူကရိန်းဘက်က ယင်းကိန်းဂဏန်းများကို သဘောမတူပေ။ ပူတင်က ဒေါနက်စ်တိုင်း၏ ကျန်ရှိသော နယ်မြေများကို သိမ်းယူခြင်းကိုလည်း ဦးစားပေးအဖြစ် ဆက်လက်ထားရှိကြောင်း ပြောကြားခဲ့သည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://foxnews.com/world/russia-forces-poised-storm-major-ukrainian-city-kyiv-mocks-fake-war-claims" target="_blank" rel="noopener">Fox News</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက်</div>
+          </article>
+
+          <article class="story" id="s10">
+            <span class="story-kicker plain">ကမ္ဘာ · အမေရိကန် · Fox News</span>
+            <h3>နိုင်ငံသားမဟုတ်သူများ မဲပေးမှုကို တားဆီးနိုင်ခြင်း ကိစ္စ တရားရုံးချုပ် ကြားနာ</h3>
+            <div class="byline">၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၈ ရက် · Fox News</div>
+            <figure>
+              <img src="assets/supreme-court.jpg" alt="ဝါရှင်တန်ဒီစီရှိ အမေရိကန် တရားရုံးချုပ် အဆောက်အအုံ" />
+              <figcaption>ဓာတ်ပုံ — အမေရိကန် တရားရုံးချုပ် အဆောက်အအုံ (မှတ်တမ်းဓာတ်ပုံ)။<span class="credit">ဓာတ်ပုံကျေးဇူး — Fox News</span></figcaption>
+            </figure>
+            <p>အမေရိကန် တရားရုံးချုပ်သည် အင်္ဂါနေ့က Republican National Committee နှင့် Mi Familia Vota အမှုကို ကြားနာခဲ့ပြီး ပြည်နယ်များက မဲဆန္ဒရှင်များ၏ နိုင်ငံသားဖြစ်မှုကို စစ်ဆေးနိုင်ခြင်းအပေါ် သက်ရောက်မှု ရှိနိုင်ကြောင်း Fox News က ဖော်ပြသည်။ အမှုမှာ ၂၀၂၂ ခုနှစ်က အရီဇိုးနားပြည်နယ်က ပြဋ္ဌာန်းခဲ့သော ဥပဒေနှစ်ရပ်နှင့် သက်ဆိုင်ပြီး ပြည်နယ်မဲဆန္ဒရှင် စာရင်းသွင်းရာတွင် နိုင်ငံသားဖြစ်ကြောင်း စာရွက်စာတမ်း အထောက်အထားပြသရန်နှင့် မဲစာရင်းများကို အစိုးရဒေတာဘေ့စ်များနှင့် လစဉ် စစ်ဆေးရန် လိုအပ်သည်။</p>
+            <p>နိုင်ငံသားမဟုတ်သူများ ဖက်ဒရယ်ရွေးကောက်ပွဲများတွင် မဲပေးခြင်းကို လက်ရှိတွင် တားမြစ်ထားပြီးဖြစ်သည်။ တရားရုံး၏ ဆုံးဖြတ်ချက်ကို သက်တမ်းကုန်ဆုံးချိန်တွင် သိရမည်ဟု မျှော်လင့်ရသည်။</p>
+            <div class="sourceline">သတင်းရင်းမြစ် — <a href="https://www.foxnews.com/politics/supreme-court-showdown-upend-states-ability-prevent-noncitizen-voting-expert-warns" target="_blank" rel="noopener">Fox News</a> ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၈ ရက်</div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= immigration reference section ================= -->
+    <section class="immig wrap" id="immigration" aria-label="အမေရိကန် လူဝင်မှုကြီးကြပ်ရေး သတင်းအချက်အလက်">
+      <div class="immig-head">
+        <h2>အမေရိကန် လူဝင်မှုကြီးကြပ်ရေး — နောက်ဆုံး အပ်ဒိတ်များ</h2>
+        <p class="immig-sub">မြန်မာ စာဖတ်သူများကို တိုက်ရိုက် သက်ရောက်သော မကြာသေးခင်က အပြောင်းအလဲများကိုသာ တစ်နေရာတည်းတွင် စုစည်းထားသော အပ်ဒိတ် အကျဉ်းချုပ် — USCIS · DHS (ပြည်ထဲရေး လုံခြုံရေးဝန်ကြီးဌာန) · နိုင်ငံခြားရေးဝန်ကြီးဌာန (Department of State) · USA.gov စသည့် အမေရိကန် အစိုးရ တရားဝင် ရင်းမြစ်များမှသာ ကောက်နုတ်ထားသည်။ အချက်အလက်များကို ၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၆ ရက်တွင် တရားဝင် စာမျက်နှာများမှ စစ်ဆေး ကောက်နုတ်ထားသည်။</p>
+      </div>
+
+      <p class="immig-disclaimer"><strong>သတိပေးချက် —</strong> ဤကဏ္ဍပါ အချက်အလက်များသည် အမေရိကန် အစိုးရ၏ တရားဝင် အင်္ဂလိပ် စာမျက်နှာများမှ Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသော အထွေထွေ သတင်းအချက်အလက်များသာ ဖြစ်ပြီး <strong>ဥပဒေအကြံဉာဏ် မဟုတ်ပါ</strong>။ လူဝင်မှုကြီးကြပ်ရေး စည်းမျဉ်းများသည် မကြာခဏ ပြောင်းလဲတတ်သောကြောင့် ဆုံးဖြတ်ချက် မချမီ အချက်အလက်တစ်ခုချင်းစီအောက်တွင် ချိတ်ဆက်ထားသော တရားဝင် အင်္ဂလိပ် စာမျက်နှာ၌ နောက်ဆုံးအခြေအနေကို အမြဲ စစ်ဆေးပါ။ သင့်ကိုယ်ပိုင် အခြေအနေအတွက် လိုင်စင်ရ လူဝင်မှုကြီးကြပ်ရေး ရှေ့နေ သို့မဟုတ် အမေရိကန် တရားရေးဝန်ကြီးဌာန (DOJ) အသိအမှတ်ပြု အဖွဲ့အစည်းမှ အရည်အချင်းပြည့် ကိုယ်စားလှယ်ထံမှသာ အကြံဉာဏ် ရယူပါ။</p>
+
+      <div class="immig-updates">
+
+        <!-- Update 1: TPS termination -->
+        <article class="update-item" id="immig-tps">
+          <div class="update-meta"><span class="src-badge">USCIS · DHS</span><span class="update-date">အကျုံးဝင်သည့်နေ့ — ၂၀၂၆ ခုနှစ်၊ ဩဂုတ်လ ၇ ရက်</span></div>
+          <h3>မြန်မာ (Burma) အတွက် TPS ပြီးဆုံးသွားပြီ</h3>
+          <p>ပြည်ထဲရေး လုံခြုံရေးဝန်ကြီးဌာန (DHS) က မြန်မာ (Burma) အတွက် ယာယီကာကွယ်မှု အဆင့်အတန်း (TPS) သတ်မှတ်ချက်ကို ပြီးဆုံးစေခဲ့ပြီး ထိုပြီးဆုံးမှုသည် ၂၀၂၆ ခုနှစ်၊ ဩဂုတ်လ ၇ ရက်တွင် အကျုံးဝင်ခဲ့သည်။ TPS အကျုံးဝင်သူများအတွက် ထုတ်ပေးထားသော အမျိုးအစား A12 သို့မဟုတ် C19 ပါ အလုပ်လုပ်ခွင့်ကတ် (EAD) များသည်လည်း အကျုံးမဝင်တော့ပါ။ TPS ကိုင်ဆောင်ခဲ့သူများတွင် အခြား လူဝင်မှုကြီးကြပ်ရေး ရွေးချယ်စရာများ ရှိနိုင်သည် — USCIS ၏ "Explore My Options" စာမျက်နှာတွင် ကြည့်နိုင်သည်။ TPS ပုံစံများ တင်ပေးမည်ဟုဆိုကာ ငွေတောင်းသော တရားမဝင် လုပ်ကိုင်သူများကိုလည်း သတိထားပါ။</p>
+          <div class="sourceline">ရင်းမြစ် — <a href="https://www.uscis.gov/humanitarian/temporary-protected-status/temporary-protected-status-designated-country-burma-myanmar" target="_blank" rel="noopener">USCIS — TPS သတ်မှတ်နိုင်ငံ: မြန်မာ (Burma)</a> · တရားဝင် အင်္ဂလိပ် မူရင်းစာမျက်နှာသာ အတည်ဖြစ်သည်</div>
+        </article>
+
+        <!-- Update 2: Presidential Proclamation 10998 -->
+        <article class="update-item" id="immig-proclamation">
+          <div class="update-meta"><span class="src-badge">နိုင်ငံခြားရေးဝန်ကြီးဌာန</span><span class="update-date">စတင် အကျုံးဝင်သည့်နေ့ — ၂၀၂၆ ခုနှစ်၊ ဇန်နဝါရီလ ၁ ရက်</span></div>
+          <h3>သမ္မတ ကြေညာချက် ၁၀၉၉၈ — မြန်မာနိုင်ငံသားများ ဝင်ရောက်မှုနှင့် ဗီဇာ ထုတ်ပေးမှု ရပ်ဆိုင်း</h3>
+          <p>သမ္မတ ကြေညာချက် အမှတ် ၁၀၉၉၈ (Presidential Proclamation 10998) အရ ၂၀၂၆ ခုနှစ်၊ ဇန်နဝါရီလ ၁ ရက်မှ စတင်၍ မြန်မာ အပါအဝင် နိုင်ငံအချို့မှ နိုင်ငံသားများ၏ အမေရိကန်သို့ ဝင်ရောက်မှုနှင့် ဗီဇာ ထုတ်ပေးမှုကို ရပ်ဆိုင်း/ကန့်သတ်ထားသည်။ ရန်ကုန်ရှိ အမေရိကန် သံရုံး ဖော်ပြချက်အရ လျှောက်လွှာ တင်၍ အင်တာဗျူး တက်ရောက်နိုင်သော်လည်း ဗီဇာ ထုတ်ပေးခံရရန် အရည်အချင်း မပြည့်မီနိုင်ပါ။ အသေးစိတ်နှင့် နောက်ဆုံးအခြေအနေကို travel.state.gov နှင့် ရန်ကုန် သံရုံး စာမျက်နှာတွင် စစ်ဆေးပါ။</p>
+          <div class="sourceline">ရင်းမြစ် — <a href="https://mm.usembassy.gov/visas/" target="_blank" rel="noopener">အမေရိကန် သံရုံး (ရန်ကုန်) — Visas</a> · <a href="https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html" target="_blank" rel="noopener">နိုင်ငံခြားရေးဝန်ကြီးဌာန — Visitor Visa</a> · တရားဝင် အင်္ဂလိပ် မူရင်းစာမျက်နှာသာ အတည်ဖြစ်သည်</div>
+        </article>
+
+        <!-- Update 3: Travel advisory -->
+        <article class="update-item" id="immig-travel">
+          <div class="update-meta"><span class="src-badge">နိုင်ငံခြားရေးဝန်ကြီးဌာန</span><span class="update-date">ပြန်လည် ထုတ်ပြန်သည့်နေ့ — ၂၀၂၆ ခုနှစ်၊ မေလ</span></div>
+          <h3>မြန်မာနိုင်ငံအတွက် ခရီးသွား သတိပေးချက် — အဆင့် ၄: မသွားရ</h3>
+          <p>နိုင်ငံခြားရေးဝန်ကြီးဌာနက မြန်မာနိုင်ငံအတွက် ခရီးသွား သတိပေးချက်ကို အမြင့်ဆုံးအဆင့် ဖြစ်သော အဆင့် ၄ (Level 4): မသွားရ (Do Not Travel) အဖြစ် ၂၀၂၆ ခုနှစ်၊ မေလတွင် ပြန်လည် ထုတ်ပြန်ထားသည်။ အကြောင်းရင်းများမှာ လက်နက်ကိုင် ပဋိပက္ခ၊ မငြိမ်မသက်မှု၊ ကျန်းမာရေး အခြေခံအဆောက်အအုံ အားနည်းမှု၊ မိုင်းနှင့် မပေါက်ကွဲသေးသော စစ်လက်နက်များ၊ ရာဇဝတ်မှုနှင့် မတရား ထိန်းသိမ်းခံရနိုင်မှုတို့ ဖြစ်သည်။ ရန်ကုန်ရှိ အမေရိကန် သံရုံးသည် ကောင်စစ် အကူအညီကို အကန့်အသတ်ဖြင့်သာ ပေးနိုင်သည်။</p>
+          <div class="sourceline">ရင်းမြစ် — <a href="https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories/burma-travel-advisory.html" target="_blank" rel="noopener">နိုင်ငံခြားရေးဝန်ကြီးဌာန — Burma Travel Advisory</a> · <a href="https://mm.usembassy.gov/" target="_blank" rel="noopener">အမေရိကန် သံရုံး (ရန်ကုန်)</a> · တရားဝင် အင်္ဂလိပ် မူရင်းစာမျက်နှာသာ အတည်ဖြစ်သည်</div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- footer -->
+    <footer>
+      <div class="wrap">
+        <div class="fname">Burmese Daily</div>
+        <p>၂၀၂၆ ခုနှစ်၊ ဒီဇင်ဘာလ ၉ ရက် (ဗုဒ္ဓဟူးနေ့) ညနေပိုင်း ထုတ်ဝေမှု။ ဤစာမျက်နှာပါ သတင်းများကို သတင်းတစ်ပုဒ်ချင်းစီအောက်တွင် ဖော်ပြထားသော သတင်းရင်းမြစ်များမှ ကောက်နုတ် တင်ပြထားခြင်း ဖြစ်ပြီး သေဆုံး၊ ဒဏ်ရာရ ကိန်းဂဏန်းများ အပါအဝင် အချက်အလက်များသည် သက်ဆိုင်ရာ ရင်းမြစ်များ၏ ဖော်ပြချက်အတိုင်း ဖြစ်သည်။ ဓာတ်ပုံအချို့မှာ သက်ဆိုင်ရာနေရာနှင့် အကြောင်းအရာကို ဖော်ပြသော မှတ်တမ်းဓာတ်ပုံများ ဖြစ်ပြီး ဓာတ်ပုံစာတန်းတွင် ထိုအတိုင်း ဖော်ပြထားသည်။ စာမျက်နှာ ဖွင့်သည့်အခါ AP (Associated Press)၊ CNN၊ Fox News၊ BBC နှင့် Reuters သတင်းဖိဒ်များမှ နောက်ဆုံးရ အင်္ဂလိပ် ခေါင်းစဉ်များကို တိုက်ရိုက် ရယူ၍ Burmese Daily က မြန်မာဘာသာသို့ ပြန်ဆို တင်ပြသည်။</p>
+        <p>သတင်းရင်းမြစ်များ — Reuters၊ CNN နှင့် Fox News။ တိုက်ရိုက် နောက်ဆုံးရသတင်းများ — AP (Associated Press)၊ CNN၊ Fox News၊ BBC နှင့် Reuters တို့၏ အင်္ဂလိပ်မူရင်းသတင်းများကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်သည်။ ဓာတ်ပုံကျေးဇူး — သတင်းဌာန မှတ်တမ်းဓာတ်ပုံများ။ © ၂၀၂၆ Burmese Daily။</p>
+      </div>
+    </footer>
+
+    <script>
+      (function () {
+        "use strict";
+        var FEEDS = [
+          { name: "AP", full: "AP (Associated Press)", domains: ["apnews.com"], urls: [
+            "https://news.google.com/rss/search?q=site:apnews.com&hl=en-US&gl=US&ceid=US:en"
+          ] },
+          { name: "CNN", full: "CNN", domains: ["cnn.com"], urls: [
+            "https://rss.cnn.com/rss/edition.rss",
+            "https://news.google.com/rss/search?q=site:cnn.com&hl=en-US&gl=US&ceid=US:en"
+          ] },
+          { name: "Fox News", full: "Fox News", domains: ["foxnews.com"], urls: [
+            "https://moxie.foxnews.com/google-publisher/latest.xml",
+            "https://news.google.com/rss/search?q=site:foxnews.com&hl=en-US&gl=US&ceid=US:en"
+          ] },
+          { name: "BBC", full: "BBC News", domains: ["bbc.com", "bbc.co.uk"], urls: [
+            "https://feeds.bbci.co.uk/news/rss.xml",
+            "https://news.google.com/rss/search?q=site:bbc.com&hl=en-US&gl=US&ceid=US:en"
+          ] },
+          /* Reuters' own RSS is unreliable, so its headlines come via
+             Google News restricted to reuters.com; each link redirects
+             to the original article on reuters.com. */
+          { name: "Reuters", full: "Reuters", domains: ["reuters.com"], urls: [
+            "https://news.google.com/rss/search?q=site:reuters.com&hl=en-US&gl=US&ceid=US:en"
+          ] }
+        ];
+
+        function cleanText(s) {
+          if (!s) return "";
+          return String(s).replace(/<[^>]*>/g, " ")
+            .replace(/&nbsp;/gi, " ").replace(/&quot;/gi, '"')
+            .replace(/&#0?39;|&apos;/gi, "'").replace(/&amp;/gi, "&")
+            .replace(/\s+/g, " ").trim();
+        }
+        /* BBC's RSS links point at bbc.co.uk; the same article path is
+           served on bbc.com, so present the bbc.com original. */
+        function normalizeLink(link) {
+          return String(link || "").replace(/^https?:\/\/(www\.)?bbc\.co\.uk\//i, "https://www.bbc.com/");
+        }
+        /* Keep only links to the outlet's own domain. Google News RSS
+           items (AP, Reuters, and the fallbacks) link through
+           news.google.com, which redirects to the outlet's article. */
+        function linkOk(feed, link) {
+          var host;
+          try { host = new URL(link).hostname.toLowerCase(); } catch (e) { return false; }
+          if (host === "news.google.com") return true;
+          return (feed.domains || []).some(function (d) {
+            return host === d || host.slice(-(d.length + 1)) === "." + d;
+          });
+        }
+        function trimTo(s, n) {
+          if (s.length <= n) return s;
+          return s.slice(0, n).replace(/\s+\S*$/, "") + "…";
+        }
+        function fmtTime(d) {
+          try {
+            return new Intl.DateTimeFormat("my-MM", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(d);
+          } catch (e) {
+            return d.toLocaleString();
+          }
+        }
+        function stripSuffix(title) {
+          return String(title || "").replace(/\s+[-–—]\s+(AP News|Associated Press|Fox News|BBC News|CNN|BBC|Reuters)\s*$/i, "").trim();
+        }
+        /* English -> Burmese translation in the visitor's browser.
+           Returns the translated string, or null when every route fails
+           (the caller then falls back to the English original). */
+        function translateText(text) {
+          if (!text) return Promise.resolve(null);
+          var gUrl = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=my&dt=t&q=" + encodeURIComponent(text);
+          return fetchText(gUrl, 10000).then(function (t) {
+            var j = JSON.parse(t);
+            if (!j || !j[0]) throw new Error("bad translate response");
+            var out = "";
+            j[0].forEach(function (seg) { if (seg && seg[0]) out += seg[0]; });
+            out = out.trim();
+            if (!out) throw new Error("empty translation");
+            return out;
+          }).catch(function () {
+            var mUrl = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text.slice(0, 450)) + "&langpair=en%7Cmy";
+            return fetchText(mUrl, 10000).then(function (t) {
+              var j = JSON.parse(t);
+              var out = (j && j.responseData && j.responseData.translatedText) ? String(j.responseData.translatedText).trim() : "";
+              if (!out || /MYMEMORY WARNING|QUERY LENGTH LIMIT|INVALID|NO QUERY SPECIFIED/i.test(out)) throw new Error("mymemory unavailable");
+              return out;
+            });
+          }).catch(function () { return null; });
+        }
+        function fetchText(url, timeoutMs) {
+          return new Promise(function (resolve, reject) {
+            var done = false;
+            var timer = setTimeout(function () {
+              if (!done) { done = true; reject(new Error("timeout")); }
+            }, timeoutMs || 12000);
+            fetch(url).then(function (r) {
+              if (!r.ok) throw new Error("http " + r.status);
+              return r.text();
+            }).then(function (t) {
+              if (!done) { done = true; clearTimeout(timer); resolve(t); }
+            }).catch(function (e) {
+              if (!done) { done = true; clearTimeout(timer); reject(e); }
+            });
+          });
+        }
+        function parseXmlItems(xmlText, feed) {
+          var doc = new DOMParser().parseFromString(xmlText, "text/xml");
+          if (doc.querySelector("parsererror")) return [];
+          var nodes = doc.querySelectorAll("item");
+          var out = [];
+          for (var i = 0; i < nodes.length; i++) {
+            var it = nodes[i];
+            var title = "", link = "", desc = "", pub = "";
+            var n;
+            n = it.querySelector("title"); if (n) title = n.textContent;
+            n = it.querySelector("link"); if (n) link = n.textContent.trim();
+            n = it.querySelector("description"); if (n) desc = n.textContent;
+            n = it.querySelector("pubDate"); if (n) pub = n.textContent;
+            title = stripSuffix(cleanText(title));
+            link = normalizeLink(link);
+            if (!title || !link || !linkOk(feed, link)) continue;
+            var d = pub ? new Date(pub) : null;
+            out.push({ title: title, link: link, desc: cleanText(desc), date: (d && !isNaN(d)) ? d : null, source: feed.name, full: feed.full });
+          }
+          return out;
+        }
+        function fetchFeedUrl(feed, url) {
+          var viaJson = "https://api.rss2json.com/v1/api.json?rss_url=" + encodeURIComponent(url);
+          return fetchText(viaJson, 12000).then(function (t) {
+            var j = JSON.parse(t);
+            if (!j || j.status !== "ok" || !j.items || !j.items.length) throw new Error("bad json feed");
+            var out = [];
+            j.items.forEach(function (it) {
+              var title = stripSuffix(cleanText(it.title));
+              var link = normalizeLink(it.link);
+              if (!title || !link || !linkOk(feed, link)) return;
+              var d = it.pubDate ? new Date(String(it.pubDate).replace(" ", "T")) : null;
+              out.push({ title: title, link: link, desc: cleanText(it.description), date: (d && !isNaN(d)) ? d : null, source: feed.name, full: feed.full });
+            });
+            if (!out.length) throw new Error("empty feed");
+            return out;
+          }).catch(function () {
+            var viaProxy = "https://api.allorigins.win/raw?url=" + encodeURIComponent(url);
+            return fetchText(viaProxy, 12000).then(function (t) { return parseXmlItems(t, feed); });
+          }).catch(function () {
+            return fetchText(url, 12000).then(function (t) { return parseXmlItems(t, feed); });
+          }).catch(function () { return []; });
+        }
+        function fetchFeed(feed) {
+          var chain = Promise.resolve([]);
+          feed.urls.forEach(function (u) {
+            chain = chain.then(function (items) {
+              if (items && items.length) return items;
+              return fetchFeedUrl(feed, u);
+            });
+          });
+          return chain.catch(function () { return []; });
+        }
+
+        function render(items) {
+          var seen = {}, uniq = [];
+          items.forEach(function (it) {
+            if (seen[it.link]) return;
+            seen[it.link] = 1;
+            /* feed summaries often repeat the headline first — drop that */
+            if (it.desc && it.title && it.desc.indexOf(it.title) === 0) {
+              it.desc = it.desc.slice(it.title.length).replace(/^[\s·•\-—:]+/, "").trim();
+            }
+            /* Google News summaries are just the headline plus the outlet
+               name, so what is left after the headline is not a summary */
+            if (/^(AP News|Associated Press|Fox News|BBC News|CNN|BBC|Reuters)[\s·•\-—:]*$/i.test(it.desc || "")) {
+              it.desc = "";
+            }
+            uniq.push(it);
+          });
+          uniq.sort(function (a, b) {
+            var ta = a.date ? a.date.getTime() : 0;
+            var tb = b.date ? b.date.getTime() : 0;
+            return tb - ta;
+          });
+          if (uniq.length < 3) return;
+
+          /* Pick the newest items while keeping every outlet that loaded
+             represented (up to two each first), so one fast-moving feed
+             cannot crowd the others out of the live sections. If a feed
+             failed, the remaining outlets fill the space. */
+          var top = [], perSource = {};
+          uniq.forEach(function (it) {
+            if (top.length >= 10) return;
+            if ((perSource[it.source] || 0) >= 2) return;
+            perSource[it.source] = (perSource[it.source] || 0) + 1;
+            top.push(it);
+          });
+          uniq.forEach(function (it) {
+            if (top.length >= 10 || top.indexOf(it) !== -1) return;
+            top.push(it);
+          });
+          top.sort(function (a, b) {
+            var ta = a.date ? a.date.getTime() : 0;
+            var tb = b.date ? b.date.getTime() : 0;
+            return tb - ta;
+          });
+
+          /* translate headline + summary of each item into Burmese;
+             any item whose translation fails keeps its English text */
+          Promise.all(top.map(function (it) {
+            var jobs = [translateText(it.title)];
+            jobs.push(it.desc ? translateText(trimTo(it.desc, 280)) : Promise.resolve(null));
+            return Promise.all(jobs).then(function (r) {
+              it.displayTitle = r[0] || it.title;
+              it.displayDesc = r[1] || it.desc;
+              it.translated = !!r[0];
+              return it;
+            });
+          })).then(paint).catch(function () { paint(top); });
+        }
+
+        function paint(uniq) {
+          /* breaking ticker : newest headlines with their source labels */
+          var track = document.querySelector(".ticker-track");
+          if (track) {
+            /* newest headline from each outlet first, then fill by date,
+               so the ticker names every source that loaded */
+            var top = [], seenSource = {};
+            uniq.forEach(function (it) {
+              if (top.length >= 8 || seenSource[it.source]) return;
+              seenSource[it.source] = 1;
+              top.push(it);
+            });
+            uniq.forEach(function (it) {
+              if (top.length >= 8 || top.indexOf(it) !== -1) return;
+              top.push(it);
+            });
+            top.sort(function (a, b) {
+              var ta = a.date ? a.date.getTime() : 0;
+              var tb = b.date ? b.date.getTime() : 0;
+              return tb - ta;
+            });
+            track.innerHTML = "";
+            for (var rep = 0; rep < 2; rep++) {
+              top.forEach(function (it) {
+                var s = document.createElement("span");
+                if (rep === 1) s.setAttribute("aria-hidden", "true");
+                s.textContent = it.source + " — " + (it.displayTitle || it.title);
+                track.appendChild(s);
+              });
+            }
+            track.style.animation = "none";
+            void track.offsetWidth;
+            track.style.animation = "";
+          }
+
+          /* live brief list */
+          var box = document.getElementById("live-box");
+          var list = document.getElementById("live-list");
+          var status = document.getElementById("live-status");
+          if (box && list) {
+            list.innerHTML = "";
+            uniq.slice(0, 10).forEach(function (it) {
+              var full = it.full || it.source;
+              var a = document.createElement("a");
+              a.className = "brief-item";
+              a.href = it.link;
+              a.target = "_blank";
+              a.rel = "noopener";
+              var k = document.createElement("div");
+              k.className = "brief-kicker";
+              k.textContent = "တိုက်ရိုက် · " + full;
+              a.appendChild(k);
+              var t = document.createElement("p");
+              t.className = "brief-title";
+              t.textContent = it.displayTitle || it.title;
+              a.appendChild(t);
+              if (it.displayDesc) {
+                var sm = document.createElement("p");
+                sm.className = "brief-sum";
+                sm.textContent = trimTo(it.displayDesc, 150);
+                a.appendChild(sm);
+              }
+              if (it.date) {
+                var tm = document.createElement("span");
+                tm.className = "brief-time";
+                tm.textContent = fmtTime(it.date) + " · " + it.source;
+                a.appendChild(tm);
+              }
+              var rf = document.createElement("span");
+              rf.className = "brief-ref";
+              rf.textContent = it.translated
+                ? "ကိုးကား — " + full + " ၏ အင်္ဂလိပ် မူရင်းသတင်းကို Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည်"
+                : "ကိုးကား — " + full + " (အင်္ဂလိပ် မူရင်းသတင်း)";
+              a.appendChild(rf);
+              list.appendChild(a);
+            });
+            if (status) {
+              status.textContent = "AP (Associated Press)၊ CNN၊ Fox News၊ BBC နှင့် Reuters တို့၏ အင်္ဂလိပ် သတင်းဖိဒ်များမှ တိုက်ရိုက် ရယူပြီး Burmese Daily က မြန်မာဘာသာပြန် တင်ဆက်ထားသည် · နောက်ဆုံးအပ်ဒိတ် " + fmtTime(new Date());
+            }
+            box.hidden = false;
+          }
+        }
+
+        if (window.fetch && window.DOMParser) {
+          Promise.all(FEEDS.map(fetchFeed)).then(function (results) {
+            var all = [];
+            results.forEach(function (r) { all = all.concat(r); });
+            render(all);
+          }).catch(function () { /* feeds unreachable: built-in edition stays */ });
+        }
+      })();
+    </script>
+  </body>
+</html>
